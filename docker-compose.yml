@@ -1,0 +1,51 @@
+services:
+  # server:
+  #   container_name: cine-server
+  #   restart: unless-stopped
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   environment:
+  #     - NODE_ENV=production
+  postgres:
+    container_name: cine-postgres
+    image: postgres:latest
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=cine
+      - POSTGRES_PASSWORD=a7d4bd346217756c9789ea8a
+      - POSTGRES_DB=cine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  redis:
+    container_name: cine-redis
+    image: redis:latest
+    command: [redis-server, --maxmemory-policy, noeviction]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+  minio:
+    container_name: cine-minio
+    image: minio/minio:latest
+    command: [minio, server, /data, --console-address, ":9001"]
+    restart: unless-stopped
+    environment:
+      - MINIO_ACCESS_KEY=cine
+      - MINIO_SECRET_KEY=a7d4bd346217756c9789ea8a
+    ports:
+      - 9000:9000
+      - 9001:9001
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: [CMD, mc, ready, local]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+
+networks:
+  default: {}
